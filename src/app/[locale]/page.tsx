@@ -2,34 +2,26 @@ import { Language, isValidLanguage } from '@/config/languages';
 import { getDictionary } from '@/dictionaries';
 import { BusinessCard } from '@/components/BusinessCard';
 import { notFound } from 'next/navigation';
-import { CardSection, CARD_SECTIONS } from '@/config/sections';
+
+// The side of the card comes from the query string, so render per request.
+export const dynamic = 'force-dynamic';
 
 type Props = {
   params: {
     locale: Language;
   };
-  searchParams: {
-    section?: CardSection;
-  };
 };
 
-export default function Home({ params: { locale }, searchParams }: Props) {
+export default function Home({ params: { locale } }: Props) {
   if (!isValidLanguage(locale)) {
     return notFound();
   }
 
   const dictionary = getDictionary(locale);
-  const initialSection = CARD_SECTIONS.includes(searchParams.section as CardSection) 
-    ? searchParams.section as CardSection 
-    : 'about';
 
   return (
-    <main className="min-h-screen w-full gradient-bg flex items-center justify-center p-4">
-      <BusinessCard 
-        dictionary={dictionary} 
-        locale={locale} 
-        initialSection={initialSection}
-      />
+    <main className="min-h-dvh w-full gradient-bg flex items-center justify-center p-4">
+      <BusinessCard dictionary={dictionary} locale={locale} />
     </main>
   );
 }

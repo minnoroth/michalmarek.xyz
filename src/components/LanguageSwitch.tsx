@@ -3,13 +3,13 @@
 import { Globe } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Language } from "@/config/languages";
-import { cn } from "@/lib/utils";
 
 type LanguageSwitchProps = {
 	currentLocale: Language;
+	label: string;
 };
 
-export function LanguageSwitch({ currentLocale }: LanguageSwitchProps) {
+export function LanguageSwitch({ currentLocale, label }: LanguageSwitchProps) {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 
@@ -20,22 +20,14 @@ export function LanguageSwitch({ currentLocale }: LanguageSwitchProps) {
 		router.push(newPathname);
 	};
 
-	const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-		event.stopPropagation();
-		switchLanguage();
-	};
-
 	return (
 		<button
 			type="button"
-			onClick={handleClick}
-			className={cn(
-				"p-2 rounded-lg transition-all duration-200 w-8 h-8 flex items-center justify-center",
-				"hover:scale-110 hover:bg-muted",
-			)}
-			aria-label={`Switch to ${currentLocale === "cs" ? "English" : "Czech"}`}
+			onClick={switchLanguage}
+			className="icon-button"
+			aria-label={label}
 		>
-			<Globe className="h-4 w-4 transition-transform duration-200" />
+			<Globe className="h-4 w-4" aria-hidden="true" />
 		</button>
 	);
 }

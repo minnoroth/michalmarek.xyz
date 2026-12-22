@@ -1,14 +1,8 @@
 "use client";
 
-import {
-	CopyCheck,
-	CopyPlus,
-	Linkedin,
-	Mail,
-	MapPin,
-	Phone,
-} from "lucide-react";
-import { useState } from "react";
+import { Linkedin, Mail, Phone } from "lucide-react";
+import { useRef } from "react";
+import { CopyButton } from "@/components/CopyButton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Dictionary } from "@/dictionaries/types";
 
@@ -16,109 +10,80 @@ type CardInfoProps = {
 	dictionary: Dictionary;
 };
 
-type CopiedState = {
-	phone: boolean;
-	email: boolean;
-};
-
 export function CardInfo({ dictionary }: CardInfoProps) {
-	const [copied, setCopied] = useState<CopiedState>({
-		phone: false,
-		email: false,
-	});
-
-	const handleCopy = async (text: string, type: keyof CopiedState) => {
-		try {
-			await navigator.clipboard.writeText(text);
-			setCopied((prev) => ({ ...prev, [type]: true }));
-			setTimeout(() => {
-				setCopied((prev) => ({ ...prev, [type]: false }));
-			}, 2000);
-		} catch (err) {
-			console.error("Failed to copy:", err);
-		}
-	};
+	const phoneRef = useRef<HTMLAnchorElement>(null);
+	const emailRef = useRef<HTMLAnchorElement>(null);
+	const { card, actions } = dictionary;
 
 	return (
-		<div className="h-full flex flex-col justify-center">
-			{/* Header with avatar and name */}
-			<div className="flex items-center gap-4">
-				<Avatar className="h-16 w-16 border-2 border-border/50 shadow-sm">
+		<>
+			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+				<Avatar className="h-20 w-20 border-2 border-border/50 shadow-sm">
 					<AvatarImage
 						src="/images/avatar.jpg"
-						alt={dictionary.card.name}
+						alt=""
 						className="object-cover"
 					/>
-					<AvatarFallback className="text-lg font-serif">MM</AvatarFallback>
+					<AvatarFallback className="text-lg">MM</AvatarFallback>
 				</Avatar>
 				<div>
-					<h2 className="text-xl font-serif font-semibold tracking-wide">
-						{dictionary.card.name}
-					</h2>
-					<p className="text-sm text-muted-foreground tracking-wide">
-						{dictionary.card.profession}
-					</p>
+					<h1 className="text-2xl font-semibold tracking-wide sm:text-xl">
+						{card.name}
+					</h1>
+					<p className="text-sm">{card.profession}</p>
+					<p className="text-sm text-muted-foreground">{card.location}</p>
 				</div>
 			</div>
 
-			{/* About text */}
-			<p className="mt-4 text-sm text-muted-foreground leading-relaxed">
-				{dictionary.card.about}
+			<p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
+				{card.about}
 			</p>
 
-			{/* Contact details - compact grid */}
-			<div className="mt-4 grid grid-cols-1 gap-2 text-sm">
-				<div className="flex items-center gap-2 text-muted-foreground">
-					<MapPin className="h-3.5 w-3.5 flex-shrink-0" />
-					<span>{dictionary.card.location}</span>
-				</div>
-
-				<div className="flex items-center gap-2">
-					<Phone className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
-					<span className="text-muted-foreground">{dictionary.card.phone}</span>
-					<button
-						type="button"
-						onClick={() => handleCopy(dictionary.card.phone, "phone")}
-						className="p-0.5 hover:bg-muted rounded transition-colors"
-						aria-label="Copy phone number"
+			<ul className="mt-4 space-y-2 text-[13px] text-muted-foreground min-[360px]:text-sm">
+				<li className="flex items-center gap-2">
+					<Phone className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+					<a
+						ref={phoneRef}
+						href={`tel:${card.phone.replaceAll(" ", "")}`}
+						className="contact-link"
 					>
-						{copied.phone ? (
-							<CopyCheck className="h-3.5 w-3.5 text-green-600" />
-						) : (
-							<CopyPlus className="h-3.5 w-3.5 text-primary/60 hover:text-primary" />
-						)}
-					</button>
-				</div>
-
-				<div className="flex items-center gap-2">
-					<Mail className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
-					<span className="text-muted-foreground truncate">
-						{dictionary.card.email}
-					</span>
-					<button
-						type="button"
-						onClick={() => handleCopy(dictionary.card.email, "email")}
-						className="p-0.5 hover:bg-muted rounded transition-colors"
-						aria-label="Copy email"
+						{card.phone}
+					</a>
+					<CopyButton
+						value={card.phone}
+						label={actions.copyPhone}
+						messages={actions}
+						valueRef={phoneRef}
+					/>
+				</li>
+				<li className="flex items-center gap-2">
+					<Mail className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+					<a
+						ref={emailRef}
+						href={`mailto:${card.email}`}
+						className="contact-link truncate"
 					>
-						{copied.email ? (
-							<CopyCheck className="h-3.5 w-3.5 text-green-600" />
-						) : (
-							<CopyPlus className="h-3.5 w-3.5 text-primary/60 hover:text-primary" />
-						)}
-					</button>
-				</div>
-
-				<a
-					href={dictionary.card.linkedin.url}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
-				>
-					<Linkedin className="h-3.5 w-3.5 flex-shrink-0" />
-					<span>{dictionary.card.linkedin.text}</span>
-				</a>
-			</div>
-		</div>
+						{card.email}
+					</a>
+					<CopyButton
+						value={card.email}
+						label={actions.copyEmail}
+						messages={actions}
+						valueRef={emailRef}
+					/>
+				</li>
+				<li>
+					<a
+						href={card.linkedin.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="contact-link flex w-fit items-center gap-2"
+					>
+						<Linkedin className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+						{card.linkedin.text}
+					</a>
+				</li>
+			</ul>
+		</>
 	);
 }

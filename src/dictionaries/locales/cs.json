@@ -1,26 +1,45 @@
 {
+	"meta": {
+		"title": "Michal Marek, senior vývojář a team lead",
+		"description": "Vizitka Michala Marka z Českých Budějovic: telefon, e-mail, LinkedIn a technologie, se kterými pracuje."
+	},
 	"card": {
 		"name": "Michal Marek",
-		"profession": "Full Stack Developer",
+		"profession": "Senior vývojář a team lead",
 		"location": "České Budějovice",
 		"phone": "+420 773 462 858",
 		"email": "marek.michal.cb@gmail.com",
-		"about": "Specializuji se na vývoj moderních aplikací.",
+		"about": "Stavím webové aplikace a\u00a0vlastní produkty od\u00a0nápadu po\u00a0spuštění.",
 		"linkedin": {
 			"url": "https://www.linkedin.com/in/marek-cb/",
 			"text": "LinkedIn"
 		}
 	},
+	"actions": {
+		"showSkills": "Technologie",
+		"showContact": "Kontakt",
+		"switchLanguage": "Přepnout do angličtiny",
+		"toggleTheme": "Přepnout světlý a tmavý režim",
+		"copyPhone": "Zkopírovat telefon",
+		"copyEmail": "Zkopírovat e-mail",
+		"copied": "Zkopírováno",
+		"copyFailed": "Zkopírovat se nepodařilo. Text je označený, zkopírujte ho ručně.",
+		"saveContact": "Uložit kontakt",
+		"share": "Sdílet",
+		"linkCopied": "Odkaz zkopírován",
+		"shareFailed": "Sdílet se nepodařilo. Adresa vizitky je michalmarek.xyz."
+	},
 	"sections": {
 		"tech": {
-			"title": "Technické dovednosti",
+			"title": "S čím pracuji",
 			"categories": {
-				"programming": "Programovací jazyky & Frameworky",
-				"frontend": "Frontendové technologie",
-				"backend": "Backendové technologie",
-				"databases": "Databáze & Správa dat",
-				"devops": "Development & Operations"
-			}
+				"frontend": "Frontend",
+				"data": "Data a testy",
+				"tools": "Nástroje",
+				"ownProducts": "Vlastní produkty"
+			},
+			"qrLabel": "QR kód s odkazem na michalmarek.xyz",
+			"qrCaption": "Otevřít v telefonu"
 		},
 		"soft": {
 			"title": "Soft Skills",

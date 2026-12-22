@@ -1,209 +1,186 @@
 "use client";
 
-import { Undo2 } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { RotateCw, UserPlus } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 import type { Language } from "@/config/languages";
 import type { CardSection } from "@/config/sections";
 import type { Dictionary } from "@/dictionaries/types";
+import { useCardTilt } from "@/hooks/useCardTilt";
 import { cn } from "@/lib/utils";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { CardInfo } from "./sections/CardInfo";
 import { TechSkills } from "./sections/TechSkills";
+import { ShareButton } from "./ShareButton";
 import { ThemeSwitch } from "./ThemeSwitch";
 
-// Fixed card dimensions based on real business card ratio (85.6mm × 54mm)
-// Width: 480px, Height: 480 / 1.585 ≈ 303px
-const CARD_WIDTH = 480;
-const CARD_HEIGHT = 303;
+const SECTION_PARAM = "section";
+const BACK_SECTION: CardSection = "tech";
+
+type CardFaceProps = {
+	side: "front" | "back";
+	isHidden: boolean;
+	flipLabel: string;
+	flipRef: RefObject<HTMLButtonElement>;
+	onFlip: () => void;
+	dictionary: Dictionary;
+	locale: Language;
+	/** Extra controls next to the flip button. */
+	controls?: ReactNode;
+	children: ReactNode;
+};
+
+function CardFace({
+	side,
+	isHidden,
+	flipLabel,
+	flipRef,
+	onFlip,
+	dictionary,
+	locale,
+	controls,
+	children,
+}: CardFaceProps) {
+	// The types allow a boolean `inert`, but React 18 only renders it as a string.
+	const hiddenAttributes: object = isHidden ? { inert: "" } : {};
+
+	return (
+		<div
+			className={cn(
+				"card-face paper-texture",
+				side === "front" ? "card-front" : "card-back",
+				"bg-card text-card-foreground",
+				"rounded-lg border border-border/30",
+			)}
+			{...hiddenAttributes}
+		>
+			<div className="absolute top-3 right-3 z-10 flex gap-1">
+				<LanguageSwitch
+					currentLocale={locale}
+					label={dictionary.actions.switchLanguage}
+				/>
+				<ThemeSwitch label={dictionary.actions.toggleTheme} />
+			</div>
+
+			<div className="flex h-full flex-col p-5 min-[360px]:p-6">
+				{children}
+
+				<div className="mt-auto flex flex-wrap items-center gap-2 pt-3 sm:absolute sm:inset-x-6 sm:bottom-6 sm:pt-0">
+					{controls}
+					<button
+						ref={flipRef}
+						type="button"
+						onClick={onFlip}
+						className="text-button flip-button -mr-3 ml-auto"
+					>
+						{flipLabel}
+						<RotateCw
+							className="flip-button-icon h-3.5 w-3.5"
+							aria-hidden="true"
+						/>
+					</button>
+				</div>
+			</div>
+		</div>
+	);
+}
 
 export function BusinessCard({
 	dictionary,
 	locale,
-	initialSection,
 }: {
 	dictionary: Dictionary;
 	locale: Language;
-	initialSection: CardSection;
 }) {
-	const router = useRouter();
 	const searchParams = useSearchParams();
-	const [currentSection, setCurrentSection] =
-		useState<CardSection>(initialSection);
-	const [isIntroAnimating, setIsIntroAnimating] = useState(false);
+	const isFlipped = searchParams.get(SECTION_PARAM) === BACK_SECTION;
 
-	// Sync flip state with current section
-	const isFlipped = currentSection === "tech";
+	const tiltRef = useCardTilt();
+	const frontFlipRef = useRef<HTMLButtonElement>(null);
+	const backFlipRef = useRef<HTMLButtonElement>(null);
+	const shouldMoveFocus = useRef(false);
 
+	// The pressed button ends up on the inert face, so hand focus to its twin.
 	useEffect(() => {
-		// Update current section when URL changes
-		const sectionParam = searchParams.get("section") as CardSection;
-		if (sectionParam && (sectionParam === "about" || sectionParam === "tech")) {
-			setCurrentSection(sectionParam);
-		}
-	}, [searchParams]);
-
-	useEffect(() => {
-		if (initialSection !== "about") {
-			setIsIntroAnimating(false);
+		if (!shouldMoveFocus.current) {
 			return;
 		}
+		shouldMoveFocus.current = false;
+		const flipRef = isFlipped ? backFlipRef : frontFlipRef;
+		flipRef.current?.focus({ preventScroll: true });
+	}, [isFlipped]);
 
-		let shouldAnimate = true;
-		try {
-			const storageKey = "cardIntroPlayed";
-			if (sessionStorage.getItem(storageKey) === "true") {
-				shouldAnimate = false;
-			} else {
-				sessionStorage.setItem(storageKey, "true");
-			}
-		} catch {
-			shouldAnimate = true;
-		}
-
-		if (!shouldAnimate) {
-			setIsIntroAnimating(false);
-			return;
-		}
-
-		setIsIntroAnimating(true);
-
-		const timer = window.setTimeout(() => {
-			setIsIntroAnimating(false);
-		}, 1000);
-
-		return () => window.clearTimeout(timer);
-	}, [initialSection]);
-
-	const updateSection = (section: CardSection) => {
+	const flip = () => {
 		const params = new URLSearchParams(searchParams.toString());
-		params.set("section", section);
-		router.push(`/${locale}?${params.toString()}`);
-		setCurrentSection(section);
+		if (isFlipped) {
+			params.delete(SECTION_PARAM);
+		} else {
+			params.set(SECTION_PARAM, BACK_SECTION);
+		}
+
+		// Keeps the side shareable without a server round trip or a history entry.
+		const query = params.toString();
+		window.history.replaceState(
+			null,
+			"",
+			`/${locale}${query ? `?${query}` : ""}`,
+		);
 	};
 
-	const handleFlip = () => {
-		// When flipping to back, show tech skills
-		updateSection("tech");
-	};
-
-	const handleFlipBack = () => {
-		// When flipping back, show about section
-		updateSection("about");
+	const handleFlipButton = () => {
+		shouldMoveFocus.current = true;
+		flip();
 	};
 
 	const handleCardClick = (event: React.MouseEvent<HTMLDivElement>) => {
-		if (isIntroAnimating) {
-			return;
-		}
-
 		const target = event.target as HTMLElement;
-		if (target.closest("button, a, [data-no-flip]")) {
-			return;
-		}
-
-		if (isFlipped) {
-			handleFlipBack();
-		} else {
-			handleFlip();
+		if (!target.closest("button, a")) {
+			flip();
 		}
 	};
 
 	return (
-		<div
-			className="card-3d-wrapper mx-auto"
-			style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
-		>
-			<div
-				className={cn(
-					"card-3d w-full h-full relative cursor-pointer group",
-					isIntroAnimating && "card-intro",
-					isFlipped && "flipped",
-				)}
-				onClick={handleCardClick}
-			>
-				{/* Front of the card - About section */}
+		<div className="card-3d-wrapper">
+			<div ref={tiltRef} className="card-tilt">
 				<div
-					className={cn(
-						"card-face card-front absolute inset-0",
-						"bg-card text-card-foreground",
-						"rounded-sm border border-border/30",
-						"paper-texture paper-edge",
-					)}
-					style={{
-						boxShadow: "var(--card-shadow)",
-					}}
+					className={cn("card-3d cursor-pointer", isFlipped && "flipped")}
+					onClick={handleCardClick}
 				>
-					{/* Language switch */}
-					<div className="absolute top-3 right-12 z-10">
-						<LanguageSwitch currentLocale={locale} />
-					</div>
-
-					{/* Theme switch */}
-					<div className="absolute top-3 right-3 z-10">
-						<ThemeSwitch />
-					</div>
-
-					{/* Flip hint */}
-					<div
-						className={cn(
-							"absolute bottom-3 right-3 z-10 pointer-events-none",
-							"p-2 text-muted-foreground/70",
-							"group-hover:animate-pulse",
-						)}
-						aria-hidden="true"
+					<CardFace
+						side="front"
+						isHidden={isFlipped}
+						flipLabel={dictionary.actions.showSkills}
+						flipRef={frontFlipRef}
+						onFlip={handleFlipButton}
+						dictionary={dictionary}
+						locale={locale}
+						controls={
+							<>
+								<a
+									href={`/${locale}/contact.vcf`}
+									className="save-button w-full sm:w-auto"
+								>
+									<UserPlus className="h-4 w-4" aria-hidden="true" />
+									{dictionary.actions.saveContact}
+								</a>
+								<ShareButton dictionary={dictionary} locale={locale} />
+							</>
+						}
 					>
-						<Undo2 className="h-4 w-4" />
-					</div>
+						<CardInfo dictionary={dictionary} />
+					</CardFace>
 
-					{/* Content area - Always About section on front */}
-					<div className="h-full p-6 pr-16 flex flex-col justify-center overflow-hidden">
-						<div>
-							<CardInfo dictionary={dictionary} />
-						</div>
-					</div>
-				</div>
-
-				{/* Back of the card - Tech Skills section */}
-				<div
-					className={cn(
-						"card-face card-back absolute inset-0",
-						"bg-card text-card-foreground",
-						"rounded-sm border border-border/30",
-						"paper-texture paper-edge",
-					)}
-					style={{
-						boxShadow: "var(--card-shadow)",
-					}}
-				>
-					{/* Language switch */}
-					<div className="absolute top-3 right-12 z-10">
-						<LanguageSwitch currentLocale={locale} />
-					</div>
-
-					{/* Theme switch */}
-					<div className="absolute top-3 right-3 z-10">
-						<ThemeSwitch />
-					</div>
-
-					{/* Flip hint */}
-					<div
-						className={cn(
-							"absolute bottom-3 right-3 z-10 pointer-events-none",
-							"p-2 text-muted-foreground/70",
-							"group-hover:animate-pulse",
-						)}
-						aria-hidden="true"
+					<CardFace
+						side="back"
+						isHidden={!isFlipped}
+						flipLabel={dictionary.actions.showContact}
+						flipRef={backFlipRef}
+						onFlip={handleFlipButton}
+						dictionary={dictionary}
+						locale={locale}
 					>
-						<Undo2 className="h-4 w-4 rotate-180" />
-					</div>
-
-					{/* Content area - Tech Skills */}
-					<div className="h-full p-6 pr-16 flex flex-col justify-center overflow-hidden">
-						<div>
-							<TechSkills dictionary={dictionary} />
-						</div>
-					</div>
+						<TechSkills dictionary={dictionary} />
+					</CardFace>
 				</div>
 			</div>
 		</div>

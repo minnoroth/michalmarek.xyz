@@ -21,61 +21,63 @@
     /* UI elements */
     --popover: 40 30% 96%;
     --popover-foreground: 30 15% 20%;
-    --primary: 30 25% 25%;
+    --primary: 98 42% 23%;
     --primary-foreground: 40 30% 96%;
     --secondary: 30 15% 90%;
     --secondary-foreground: 30 15% 25%;
     --muted: 30 10% 88%;
-    --muted-foreground: 30 8% 45%;
+    --muted-foreground: 30 8% 42%;
     --accent: 30 20% 88%;
     --accent-foreground: 30 15% 20%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
     --border: 30 15% 85%;
     --input: 30 15% 85%;
-    --ring: 30 25% 25%;
-    --radius: 0.125rem;
+    --ring: 98 42% 23%;
+    --radius: 0.875rem;
 
     /* Business card specific */
     --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15),
                    0 12px 24px -8px rgba(0, 0, 0, 0.1),
                    0 4px 8px -2px rgba(0, 0, 0, 0.05);
-    --card-shadow-hover: 0 35px 60px -15px rgba(0, 0, 0, 0.2),
-                         0 20px 35px -10px rgba(0, 0, 0, 0.12),
-                         0 8px 15px -5px rgba(0, 0, 0, 0.08);
+    --card-edge: inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+                 inset 0 -1px 0 0 rgba(0, 0, 0, 0.04);
+
+    /* Motion */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-flip: cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .dark {
-    /* Dark mode - elegant dark surface */
-    --background: 220 15% 12%;
+    /* Dark mode - the same warm paper by lamplight */
+    --background: 30 9% 8%;
     --foreground: 40 20% 90%;
 
     /* Business card in dark mode - slightly warm dark */
-    --card: 30 8% 18%;
+    --card: 32 9% 16%;
     --card-foreground: 40 20% 90%;
     
-    --popover: 30 8% 18%;
+    --popover: 32 9% 16%;
     --popover-foreground: 40 20% 90%;
-    --primary: 40 30% 85%;
-    --primary-foreground: 30 15% 15%;
-    --secondary: 220 10% 22%;
+    --primary: 92 38% 66%;
+    --primary-foreground: 98 40% 9%;
+    --secondary: 30 9% 21%;
     --secondary-foreground: 40 20% 90%;
-    --muted: 220 10% 25%;
-    --muted-foreground: 40 10% 60%;
+    --muted: 30 9% 24%;
+    --muted-foreground: 40 12% 66%;
     --accent: 30 10% 25%;
     --accent-foreground: 40 20% 90%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 220 10% 25%;
-    --input: 220 10% 25%;
-    --ring: 40 30% 85%;
+    --border: 30 9% 24%;
+    --input: 30 9% 24%;
+    --ring: 92 38% 66%;
 
     --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4),
                    0 12px 24px -8px rgba(0, 0, 0, 0.3),
                    0 4px 8px -2px rgba(0, 0, 0, 0.2);
-    --card-shadow-hover: 0 35px 60px -15px rgba(0, 0, 0, 0.5),
-                         0 20px 35px -10px rgba(0, 0, 0, 0.35),
-                         0 8px 15px -5px rgba(0, 0, 0, 0.25);
+    --card-edge: inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+                 inset 0 -1px 0 0 rgba(0, 0, 0, 0.2);
   }
 }
 
@@ -87,13 +89,12 @@
     @apply bg-background text-foreground antialiased;
     font-family: 'Georgia', 'Times New Roman', serif;
   }
+  ::selection {
+    @apply bg-primary text-primary-foreground;
+  }
 }
 
 /* Paper texture overlay for business card */
-.paper-texture {
-  position: relative;
-}
-
 .paper-texture::before {
   content: '';
   position: absolute;
@@ -104,34 +105,54 @@
   border-radius: inherit;
 }
 
-/* 3D flip card styles */
+/* 3D flip card styles. Upright on a phone, a real card's 85.6 : 54 from there up. */
 .card-3d-wrapper {
+  width: 100%;
+  max-width: 360px;
+  height: 524px;
   perspective: 1500px;
 }
 
-.card-3d {
-  position: relative;
-  transform-style: preserve-3d;
-  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+@screen sm {
+  .card-3d-wrapper {
+    max-width: 520px;
+    height: 328px;
+  }
 }
 
-.card-3d.card-intro {
-  animation: card-intro-flip 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-  animation-fill-mode: both;
+.card-tilt,
+.card-3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.card-tilt {
+  transition: transform 400ms var(--ease-out);
+}
+
+/* Longer than a UI transition on purpose: the flip is the one big moment here. */
+.card-3d {
+  transition: transform 600ms var(--ease-flip);
 }
 
 .card-3d.flipped {
   transform: rotateY(180deg);
 }
 
+/* Set before the first paint by the script in layout.tsx. */
+html[data-intro] .card-3d {
+  transform: rotateY(180deg);
+  transition: none;
+}
+
 .card-face {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  backface-visibility: hidden;
+  inset: 0;
+  box-shadow: var(--card-edge), var(--card-shadow);
   -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 .card-front {
@@ -142,22 +163,139 @@
   transform: rotateY(180deg);
 }
 
-@keyframes card-intro-flip {
-  0% {
-    transform: rotateY(180deg);
+/* Icon flip: the same turn as the card, at icon size */
+.icon-flip {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 280ms var(--ease-flip);
+}
+
+.icon-flip-face {
+  grid-area: 1 / 1;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.icon-flip-back,
+.icon-flip[data-flipped="true"],
+.dark .icon-flip[data-flipped="dark"] {
+  transform: rotateY(180deg);
+}
+
+/* Controls */
+.icon-button,
+.text-button,
+.save-button {
+  @apply flex items-center justify-center rounded-full outline-none;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease,
+    color 160ms ease;
+}
+
+.icon-button {
+  @apply relative h-8 w-8;
+  perspective: 80px;
+}
+
+.text-button {
+  @apply h-9 gap-1.5 px-3 text-[13px] text-muted-foreground;
+}
+
+.save-button {
+  @apply h-9 gap-2 bg-primary px-4 text-sm text-primary-foreground;
+}
+
+/* Always dark on light: many scanners fail on an inverted code. */
+.qr-code {
+  @apply h-[132px] w-[132px] rounded-sm;
+  color: hsl(30 15% 14%);
+  background: hsl(40 40% 98%);
+}
+
+.flip-button-icon {
+  transition: transform 280ms var(--ease-out);
+}
+
+/* Fits the 28px row pitch; the pseudo-element widens the tap area sideways. */
+.copy-button {
+  @apply -my-1 h-7 w-7 flex-shrink-0 text-muted-foreground;
+}
+
+.copy-button::before {
+  content: '';
+  position: absolute;
+  inset: 0 -8px;
+}
+
+.icon-button:active,
+.text-button:active,
+.save-button:active {
+  transform: scale(0.95);
+}
+
+.contact-link {
+  @apply rounded outline-none underline-offset-4;
+  transition: color 160ms ease;
+}
+
+.icon-button:focus-visible,
+.text-button:focus-visible,
+.save-button:focus-visible,
+.contact-link:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:hover,
+  .text-button:hover {
+    @apply bg-muted text-foreground;
   }
-  100% {
-    transform: rotateY(0deg);
+
+  .save-button:hover {
+    @apply bg-primary/90;
+  }
+
+  .contact-link:hover {
+    @apply text-foreground underline;
+  }
+
+  .flip-button:hover .flip-button-icon {
+    transform: rotate(90deg);
   }
 }
 
-/* Subtle edge highlight for paper effect */
-.paper-edge {
-  box-shadow: 
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.5),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.03),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.3),
-    inset -1px 0 0 0 rgba(0, 0, 0, 0.02);
+/* Crossfade instead of turning; colour and state changes stay. */
+@media (prefers-reduced-motion: reduce) {
+  .card-tilt,
+  .card-3d,
+  .icon-flip,
+  .icon-flip-face,
+  .flip-button-icon,
+  .card-face,
+  .icon-button,
+  .text-button,
+  .save-button {
+    transform: none !important;
+  }
+
+  .card-face,
+  .icon-flip-face {
+    transition: opacity 200ms ease;
+  }
+
+  .card-back,
+  .card-3d.flipped .card-front,
+  .icon-flip-back,
+  .icon-flip[data-flipped="true"] .icon-flip-face:first-child,
+  .dark .icon-flip[data-flipped="dark"] .icon-flip-face:first-child {
+    opacity: 0;
+  }
+
+  .card-3d.flipped .card-back,
+  .icon-flip[data-flipped="true"] .icon-flip-back,
+  .dark .icon-flip[data-flipped="dark"] .icon-flip-back {
+    opacity: 1;
+  }
 }
 
 /* Background gradient */
@@ -170,7 +308,7 @@
 
 .dark .gradient-bg {
   background: 
-    radial-gradient(ellipse at 30% 20%, hsl(220 15% 16%) 0%, transparent 50%),
-    radial-gradient(ellipse at 70% 80%, hsl(220 12% 10%) 0%, transparent 50%),
-    linear-gradient(135deg, hsl(220 15% 12%) 0%, hsl(220 18% 8%) 100%);
+    radial-gradient(ellipse at 30% 20%, hsl(32 11% 12%) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, hsl(30 9% 6%) 0%, transparent 50%),
+    linear-gradient(135deg, hsl(30 9% 9%) 0%, hsl(28 10% 6%) 100%);
 }

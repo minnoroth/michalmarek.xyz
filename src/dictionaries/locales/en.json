@@ -1,26 +1,45 @@
 {
+	"meta": {
+		"title": "Michal Marek, Senior Developer and Team Lead",
+		"description": "Business card of Michal Marek from České Budějovice: phone, email, LinkedIn and the technologies behind the work."
+	},
 	"card": {
 		"name": "Michal Marek",
-		"profession": "Full Stack Developer",
+		"profession": "Senior Developer and Team Lead",
 		"location": "České Budějovice, Czech Republic",
 		"phone": "+420 773 462 858",
 		"email": "marek.michal.cb@gmail.com",
-		"about": "Specializing in modern application development.",
+		"about": "I build web apps and my own products from idea to launch.",
 		"linkedin": {
 			"url": "https://www.linkedin.com/in/marek-cb/",
 			"text": "LinkedIn"
 		}
 	},
+	"actions": {
+		"showSkills": "Technologies",
+		"showContact": "Contact",
+		"switchLanguage": "Switch to Czech",
+		"toggleTheme": "Switch between light and dark mode",
+		"copyPhone": "Copy phone number",
+		"copyEmail": "Copy email",
+		"copied": "Copied",
+		"copyFailed": "Copying failed. The text is selected, copy it manually.",
+		"saveContact": "Save contact",
+		"share": "Share",
+		"linkCopied": "Link copied",
+		"shareFailed": "Sharing failed. The address of the card is michalmarek.xyz."
+	},
 	"sections": {
 		"tech": {
-			"title": "Technical Skills",
+			"title": "What I work with",
 			"categories": {
-				"programming": "Programming Languages & Frameworks",
-				"frontend": "Frontend Technologies",
-				"backend": "Backend Technologies",
-				"databases": "Databases & Data Management",
-				"devops": "Development & Operations"
-			}
+				"frontend": "Frontend",
+				"data": "Data and testing",
+				"tools": "Tools",
+				"ownProducts": "Own products"
+			},
+			"qrLabel": "QR code with a link to michalmarek.xyz",
+			"qrCaption": "Open on your phone"
 		},
 		"soft": {
 			"title": "Soft Skills",

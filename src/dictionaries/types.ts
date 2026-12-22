@@ -1,4 +1,8 @@
 type Dictionary = {
+	meta: {
+		title: string;
+		description: string;
+	};
 	card: {
 		name: string;
 		profession: string;
@@ -11,16 +15,31 @@ type Dictionary = {
 			text: string;
 		};
 	};
+	actions: {
+		showSkills: string;
+		showContact: string;
+		switchLanguage: string;
+		toggleTheme: string;
+		copyPhone: string;
+		copyEmail: string;
+		copied: string;
+		copyFailed: string;
+		saveContact: string;
+		share: string;
+		linkCopied: string;
+		shareFailed: string;
+	};
 	sections: {
 		tech: {
 			title: string;
 			categories: {
-				programming: string;
 				frontend: string;
-				backend: string;
-				databases: string;
-				devops: string;
+				data: string;
+				tools: string;
+				ownProducts: string;
 			};
+			qrLabel: string;
+			qrCaption: string;
 		};
 		soft: {
 			title: string;
